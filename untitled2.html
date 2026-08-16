@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch Aatif! - Aatif & Tanasvi's Love Arcade 💕</title>
+    <style>
+        :root {
+            --primary: #ff477e;
+            --secondary: #ff70a6;
+            --bg: #fff1f3;
+            --text: #4a1525;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 100%;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 71, 126, 0.3);
+            box-sizing: border-box;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+        header p {
+            margin: 0.3rem 0 0;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .game-container {
+            margin: 2rem auto;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .scoreboard {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            background: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(255, 112, 166, 0.15);
+            display: inline-block;
+        }
+
+        #game-board {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(255, 112, 166, 0.2);
+            border: 3px dashed var(--secondary);
+            cursor: pointer;
+        }
+
+        .character {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            user-select: none;
+            transition: top 0.4s ease, left 0.4s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #aatif {
+            background-color: #e0f2fe;
+            border: 2px solid #38bdf8;
+        }
+
+        #tanasvi {
+            background-color: #ffe4e6;
+            border: 2px solid var(--primary);
+            pointer-events: none; /* Follows mouse */
+            z-index: 10;
+        }
+
+        .heart-item {
+            position: absolute;
+            font-size: 1.8rem;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 10px rgba(255, 71, 126, 0.3);
+        }
+
+        button:hover {
+            background: #e03b6d;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 1rem;
+            text-align: center;
+            background: white;
+            width: 100%;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #ffe6eb;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Catch Aatif! 🏃‍♂️💨</h1>
+        <p>Move your mouse or finger to help Tanasvi catch mischievous Aatif before time runs out!</p>
+    </header>
+
+    <div class="game-container">
+        <div class="scoreboard">
+            Catches: <span id="score">0</span> | Time Left: <span id="timer">30</span>s
+        </div>
+
+        <div id="game-board">
+            <div id="tanasvi" class="character" title="Tanasvi">👸🏻</div>
+            <div id="aatif" class="character" title="Aatif">🏃‍♂️</div>
+        </div>
+
+        <button id="start-btn" onclick="startGame()">Start Game! 💖</button>
+    </div>
+
+    <footer>
+        Made with endless love and laughter for Aatif & Tanasvi ❤️
+    </footer>
+
+    <script>
+        const board = document.getElementById('game-board');
+        const aatif = document.getElementById('aatif');
+        const tanasvi = document.getElementById('tanasvi');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('start-btn');
+
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval;
+        let moveAatifInterval;
+        let isPlaying = false;
+
+        // Move Tanasvi with mouse/touch inside the board
+        board.addEventListener('mousemove', (e) => {
+            if (!isPlaying) return;
+            const rect = board.getBoundingClientRect();
+            let x = e.clientX - rect.left - 35;
+            let y = e.clientY - rect.top - 35;
+
+            // Keep inside bounds
+            x = Math.max(0, Math.min(x, rect.width - 70));
+            y = Math.max(0, Math.min(y, rect.height - 70));
+
+            tanasvi.style.left = x + 'px';
+            tanasvi.style.top = y + 'px';
+
+            checkCollision();
+        });
+
+        // Touch support for mobile phones
+        board.addEventListener('touchmove', (e) => {
+            if (!isPlaying) return;
+            const rect = board.getBoundingClientRect();
+            const touch = e.touches[0];
+            let x = touch.clientX - rect.left - 35;
+            let y = touch.clientY - rect.top - 35;
+
+            x = Math.max(0, Math.min(x, rect.width - 70));
+            y = Math.max(0, Math.min(y, rect.height - 70));
+
+            tanasvi.style.left = x + 'px';
+            tanasvi.style.top = y + 'px';
+
+            checkCollision();
+            e.preventDefault();
+        }, { passive: false });
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreDisplay.innerText = score;
+            timerDisplay.innerText = timeLeft;
+            startBtn.style.display = 'none';
+            isPlaying = true;
+
+            moveAatifRandomly();
+
+            moveAatifInterval = setInterval(moveAatifRandomly, 900);
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function moveAatifRandomly() {
+            if (!isPlaying) return;
+            const maxX = board.clientWidth - 70;
+            const maxY = board.clientHeight - 70;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            aatif.style.left = randomX + 'px';
+            aatif.style.top = randomY + 'px';
+        }
+
+        function checkCollision() {
+            if (!isPlaying) return;
+            const tRect = tanasvi.getBoundingClientRect();
+            const aRect = aatif.getBoundingClientRect();
+
+            // Simple distance collision check
+            const dx = (tRect.left + 35) - (aRect.left + 35);
+            const dy = (tRect.top + 35) - (aRect.top + 35);
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 50) {
+                score++;
+                scoreDisplay.innerText = score;
+                spawnHeart(aRect.left - board.getBoundingClientRect().left, aRect.top - board.getBoundingClientRect().top);
+                moveAatifRandomly(); // Teleport away when caught!
+            }
+        }
+
+        function spawnHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-item';
+            heart.innerHTML = '💖';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            board.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 500);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearInterval(moveAatifInterval);
+            startBtn.style.display = 'inline-block';
+            startBtn.innerText = 'Play Again! 💕';
+            
+            alert(`Time's up! Tanasvi successfully caught Aatif ${score} times! 🥰 What a power couple!`);
+        }
+    </script>
+</body>
+</html>
